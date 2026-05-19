@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Efficienter</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0d0c;
+    --surface: #1a1714;
+    --card: #231f1c;
+    --border: #2e2926;
+    --blue: #1477A9;
+    --blue-dim: #0C4664;
+    --ice: #EDF7FD;
+    --peach: #FBD7A6;
+    --red: #c0404f;
+    --green: #3a9e72;
+    --muted: #6b6460;
+    --text: #e8e2dd;
+    --text-dim: #9e9590;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    padding: 12px 20px 0;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    max-width: 160px;
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav-btn.active {
+    color: var(--blue);
+    border-bottom-color: var(--blue);
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 0 0 80px; }
+  .page.active { display: block; }
+
+  /* ── TRACKER PAGE ── */
+  .tracker-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 24px 40px;
+  }
+
+  .app-wordmark {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+
+  .timer-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 300;
+    letter-spacing: -2px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 8px;
+    transition: color 0.3s;
+    min-width: 220px;
+    text-align: center;
+  }
+  .timer-display.idle { color: rgba(232,226,221,0.15); }
+
+  .status-row {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 44px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: all 0.3s;
+  }
+  .status-row.visible { opacity: 1; transform: translateY(0); }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.4s infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .status-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+    letter-spacing: 1px;
+    font-family: 'Syne', sans-serif;
+    text-transform: uppercase;
+  }
+
+  /* Big button */
+  .btn-wrap {
+    position: relative;
+    width: 172px; height: 172px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 36px;
+  }
+  .btn-ring {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    transition: all 0.4s;
+    pointer-events: none;
+  }
+  .btn-ring.active {
+    border-color: rgba(192,64,79,0.3);
+    animation: ring-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes ring-pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.06); opacity: 0.5; }
+  }
+
+  .big-btn {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #fff;
+    background: radial-gradient(circle at 40% 35%, #1d8fd4, #0C4664);
+    box-shadow: 0 8px 40px rgba(20,119,169,0.35), 0 2px 8px rgba(0,0,0,0.5);
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .big-btn:active { transform: scale(0.95); }
+  .big-btn.tracking {
+    background: radial-gradient(circle at 40% 35%, #e05060, #8a2030);
+    box-shadow: 0 8px 40px rgba(192,64,79,0.4), 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .big-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0; border-radius: 50%;
+    background: rgba(255,255,255,0);
+    transition: background 0.15s;
+  }
+  .big-btn:active::after { background: rgba(255,255,255,0.12); }
+
+  /* Label input */
+  .label-input-wrap {
+    width: 100%;
+    max-width: 280px;
+    overflow: hidden;
+    max-height: 60px;
+    transition: max-height 0.3s ease, opacity 0.3s;
+    opacity: 1;
+  }
+  .label-input-wrap.hidden { max-height: 0; opacity: 0; }
+  .label-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    text-align: center;
+    outline: none;
+  }
+  .label-input::placeholder { color: var(--muted); }
+  .label-input:focus { border-color: var(--blue-dim); }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 20px;
+    margin-bottom: 10px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--peach);
+    line-height: 1;
+  }
+  .stat-value.empty { color: var(--muted); font-size: 20px; }
+
+  /* ── WEEK BAR CHART ── */
+  .section-pad { padding: 0 20px; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    margin-top: 24px;
+  }
+
+  .week-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 80px;
+    margin-bottom: 6px;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-fill {
+    width: 100%;
+    border-radius: 5px 5px 2px 2px;
+    background: var(--blue-dim);
+    min-height: 3px;
+    transition: height 0.5s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+  .bar-fill.today { background: var(--blue); }
+  .bar-fill.has-data::after {
+    content: attr(data-hrs);
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .bar-day {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .bar-day.today { color: var(--blue); }
+
+  /* ── HISTORY PAGE ── */
+  .history-header {
+    padding: 32px 20px 20px;
+  }
+  .history-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* month chart */
+  .month-chart-wrap {
+    padding: 0 20px;
+    margin-bottom: 4px;
+  }
+  .month-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 64px;
+  }
+  .month-bar {
+    flex: 1;
+    border-radius: 3px 3px 1px 1px;
+    background: var(--border);
+    min-height: 2px;
+    transition: height 0.4s ease;
+  }
+  .month-bar.has-data { background: var(--blue-dim); }
+  .month-bar.today { background: var(--blue); }
+  .month-label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding: 0 1px;
+  }
+  .month-label-row span {
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+  }
+
+  .divider-group {
+    padding: 20px 20px 6px;
+  }
+  .divider-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .divider-total {
+    color: var(--peach);
+    font-size: 11px;
+  }
+
+  .session-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(46,41,38,0.5);
+    gap: 12px;
+  }
+  .session-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue-dim);
+    flex-shrink: 0;
+  }
+  .session-info { flex: 1; }
+  .session-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .session-time {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .session-dur {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--peach);
+  }
+  .session-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+  }
+  .session-del:active { color: var(--red); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('track')">Track</button>
+  <button class="nav-btn" onclick="showPage('history')">History</button>
+</nav>
+
+<!-- ═══ TRACKER PAGE ═══ -->
+<div id="page-track" class="page active">
+  <div class="tracker-hero">
+    <div class="app-wordmark">Efficienter</div>
+
+    <div id="timerDisplay" class="timer-display idle">00:00</div>
+
+    <div id="statusRow" class="status-row">
+      <div class="status-dot"></div>
+      <div id="statusLabel" class="status-label">Tracking</div>
+    </div>
+
+    <div class="btn-wrap">
+      <div id="btnRing" class="btn-ring"></div>
+      <button id="mainBtn" class="big-btn" onclick="toggleTracking()">START</button>
+    </div>
+
+    <div id="labelWrap" class="label-input-wrap">
+      <input id="labelInput" class="label-input" type="text" placeholder="What are you working on? (optional)" maxlength="60">
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Today</div>
+      <div id="statToday" class="stat-value empty">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This Week</div>
+      <div id="statWeek" class="stat-value empty">—</div>
+    </div>
+  </div>
+
+  <div class="section-pad">
+    <div class="section-title">This Week</div>
+    <div class="week-bars" id="weekBars"></div>
+    <div id="weekDays" style="display:flex;gap:6px;">
+      <!-- days filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HISTORY PAGE ═══ -->
+<div id="page-history" class="page">
+  <div class="history-header">
+    <h1>History</h1>
+  </div>
+
+  <div class="section-pad">
+    <div class="section-title">Past 30 Days</div>
+  </div>
+  <div class="month-chart-wrap">
+    <div class="month-bars" id="monthBars"></div>
+    <div class="month-label-row">
+      <span id="monthStart"></span>
+      <span id="monthEnd"></span>
+    </div>
+  </div>
+
+  <div id="historyList"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════════════
+const STORE = 'efficienter_v1';
+const ACTIVE_KEY = 'efficienter_active';
+
+function loadSessions() {
+  try { return JSON.parse(localStorage.getItem(STORE) || '[]'); }
+  catch { return []; }
+}
+function saveSessions(arr) {
+  localStorage.setItem(STORE, JSON.stringify(arr));
+}
+function loadActive() {
+  try { return JSON.parse(localStorage.getItem(ACTIVE_KEY)); }
+  catch { return null; }
+}
+function saveActive(obj) {
+  if (obj) localStorage.setItem(ACTIVE_KEY, JSON.stringify(obj));
+  else localStorage.removeItem(ACTIVE_KEY);
+}
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let sessions = loadSessions();
+let active = loadActive();   // { startMs, label }
+let tickInterval = null;
+
+// ═══════════════════════════════════════════════
+//  TIME UTILS
+// ═══════════════════════════════════════════════
+function fmtElapsed(ms) {
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return `${h}:${pad(m)}:${pad(sec)}`;
+  return `${pad(m)}:${pad(sec)}`;
+}
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmtDuration(ms) {
+  const m = Math.round(ms / 60000);
+  const h = Math.floor(m / 60), min = m % 60;
+  if (h > 0 && min > 0) return `${h}h ${min}m`;
+  if (h > 0) return `${h}h`;
+  return `${m}m`;
+}
+function fmtTime(ms) {
+  const d = new Date(ms);
+  let h = d.getHours(), m = d.getMinutes();
+  const ampm = h >= 12 ? 'pm' : 'am';
+  h = h % 12 || 12;
+  return `${h}:${pad(m)} ${ampm}`;
+}
+function dayKey(ms) {           // "2026-05-19"
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function todayKey() { return dayKey(Date.now()); }
+
+// Monday-based week start
+function weekStart(ref) {
+  const d = new Date(ref);
+  const dow = (d.getDay() + 6) % 7;  // 0=Mon
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate() - dow);
+  return d;
+}
+
+// ═══════════════════════════════════════════════
+//  TRACKING
+// ═══════════════════════════════════════════════
+function toggleTracking() {
+  if (active) stopTracking();
+  else startTracking();
+}
+
+function startTracking() {
+  const label = document.getElementById('labelInput').value.trim();
+  active = { startMs: Date.now(), label };
+  saveActive(active);
+  clearInterval(tickInterval);
+  tickInterval = setInterval(tick, 1000);
+  updateTrackerUI();
+  showToast('Tracking started');
+}
+
+function stopTracking() {
+  if (!active) return;
+  const dur = Date.now() - active.startMs;
+  if (dur > 5000) {   // ignore accidental taps < 5s
+    sessions.unshift({ id: Date.now(), startMs: active.startMs, endMs: Date.now(), label: active.label || '' });
+    saveSessions(sessions);
+  }
+  clearInterval(tickInterval);
+  active = null;
+  saveActive(null);
+  document.getElementById('labelInput').value = '';
+  updateTrackerUI();
+  renderWeekBars();
+  renderStats();
+  showToast('Session saved');
+}
+
+function tick() {
+  if (!active) return;
+  const elapsed = Date.now() - active.startMs;
+  const el = document.getElementById('timerDisplay');
+  el.textContent = fmtElapsed(elapsed);
+  // live update today stat
+  renderStats();
+}
+
+// ═══════════════════════════════════════════════
+//  UI UPDATES
+// ═══════════════════════════════════════════════
+function updateTrackerUI() {
+  const btn = document.getElementById('mainBtn');
+  const ring = document.getElementById('btnRing');
+  const status = document.getElementById('statusRow');
+  const labelWrap = document.getElementById('labelWrap');
+  const display = document.getElementById('timerDisplay');
+  const statusLabel = document.getElementById('statusLabel');
+
+  if (active) {
+    btn.textContent = 'STOP';
+    btn.classList.add('tracking');
+    ring.classList.add('active');
+    status.classList.add('visible');
+    statusLabel.textContent = active.label || 'Tracking';
+    display.classList.remove('idle');
+    labelWrap.classList.add('hidden');
+    // start ticking immediately
+    tick();
+    if (!tickInterval) tickInterval = setInterval(tick, 1000);
+  } else {
+    btn.textContent = 'START';
+    btn.classList.remove('tracking');
+    ring.classList.remove('active');
+    status.classList.remove('visible');
+    display.textContent = '00:00';
+    display.classList.add('idle');
+    labelWrap.classList.remove('hidden');
+    clearInterval(tickInterval);
+    tickInterval = null;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════════════
+function getTotalMs(filterFn) {
+  let total = 0;
+  sessions.forEach(s => {
+    if (filterFn(s)) total += s.endMs - s.startMs;
+  });
+  // add live session if applicable
+  if (active && filterFn({ startMs: active.startMs, endMs: Date.now() })) {
+    total += Date.now() - active.startMs;
+  }
+  return total;
+}
+
+function renderStats() {
+  const todayMs = getTotalMs(s => dayKey(s.startMs) === todayKey());
+  const ws = weekStart(Date.now());
+  const weekMs = getTotalMs(s => s.startMs >= ws.getTime());
+
+  const todayEl = document.getElementById('statToday');
+  const weekEl = document.getElementById('statWeek');
+
+  if (todayMs > 0) {
+    todayEl.textContent = fmtDuration(todayMs);
+    todayEl.className = 'stat-value';
+  } else {
+    todayEl.textContent = '—';
+    todayEl.className = 'stat-value empty';
+  }
+  if (weekMs > 0) {
+    weekEl.textContent = fmtDuration(weekMs);
+    weekEl.className = 'stat-value';
+  } else {
+    weekEl.textContent = '—';
+    weekEl.className = 'stat-value empty';
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  WEEK BARS
+// ═══════════════════════════════════════════════
+const DAY_LABELS = ['M','T','W','T','F','S','S'];
+
+function renderWeekBars() {
+  const ws = weekStart(Date.now());
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(ws); d.setDate(d.getDate() + i);
+    days.push(d);
+  }
+
+  const msPerDay = days.map(d => {
+    const k = dayKey(d.getTime());
+    let ms = getTotalMs(s => dayKey(s.startMs) === k);
+    return ms;
+  });
+
+  const maxMs = Math.max(...msPerDay, 1);
+  const todayK = todayKey();
+
+  const barsEl = document.getElementById('weekBars');
+  const daysEl = document.getElementById('weekDays');
+  barsEl.innerHTML = '';
+  daysEl.innerHTML = '';
+
+  days.forEach((d, i) => {
+    const k = dayKey(d.getTime());
+    const isToday = k === todayK;
+    const pct = Math.round((msPerDay[i] / maxMs) * 100);
+    const hrs = msPerDay[i] > 0 ? fmtDuration(msPerDay[i]) : '';
+
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+
+    const fill = document.createElement('div');
+    fill.className = 'bar-fill' + (isToday ? ' today' : '') + (msPerDay[i] > 0 ? ' has-data' : '');
+    fill.style.height = Math.max(pct, msPerDay[i] > 0 ? 8 : 3) + '%';
+    if (hrs) fill.setAttribute('data-hrs', hrs);
+    col.appendChild(fill);
+    barsEl.appendChild(col);
+
+    const dayEl = document.createElement('div');
+    dayEl.style.flex = '1';
+    dayEl.style.textAlign = 'center';
+    const span = document.createElement('span');
+    span.className = 'bar-day' + (isToday ? ' today' : '');
+    span.textContent = DAY_LABELS[i];
+    dayEl.appendChild(span);
+    daysEl.appendChild(dayEl);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  HISTORY PAGE
+// ═══════════════════════════════════════════════
+function renderHistory() {
+  renderMonthChart();
+  renderHistoryList();
+}
+
+function renderMonthChart() {
+  const barsEl = document.getElementById('monthBars');
+  barsEl.innerHTML = '';
+
+  const days = [];
+  const now = new Date();
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    d.setHours(0,0,0,0);
+    days.push(d);
+  }
+
+  const msPerDay = days.map(d => {
+    const k = dayKey(d.getTime());
+    return getTotalMs(s => dayKey(s.startMs) === k);
+  });
+
+  const maxMs = Math.max(...msPerDay, 1);
+  const todayK = todayKey();
+
+  days.forEach((d, i) => {
+    const k = dayKey(d.getTime());
+    const pct = Math.round((msPerDay[i] / maxMs) * 100);
+    const bar = document.createElement('div');
+    bar.className = 'month-bar' + (msPerDay[i] > 0 ? ' has-data' : '') + (k === todayK ? ' today' : '');
+    bar.style.height = Math.max(pct, msPerDay[i] > 0 ? 10 : 2) + '%';
+    bar.title = fmtDuration(msPerDay[i]);
+    barsEl.appendChild(bar);
+  });
+
+  // labels
+  const fmt = d => `${d.getMonth()+1}/${d.getDate()}`;
+  document.getElementById('monthStart').textContent = fmt(days[0]);
+  document.getElementById('monthEnd').textContent = fmt(days[29]);
+}
+
+function renderHistoryList() {
+  const el = document.getElementById('historyList');
+  if (sessions.length === 0) {
+    el.innerHTML = '<div class="empty-state">No sessions yet.<br>Hit START to begin tracking.</div>';
+    return;
+  }
+
+  // Group by date
+  const groups = {};
+  sessions.forEach(s => {
+    const k = dayKey(s.startMs);
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(s);
+  });
+
+  const sortedKeys = Object.keys(groups).sort((a,b) => b.localeCompare(a));
+  el.innerHTML = '';
+
+  sortedKeys.forEach(k => {
+    const daySessions = groups[k];
+    const dayTotal = daySessions.reduce((acc, s) => acc + (s.endMs - s.startMs), 0);
+    const label = friendlyDate(k);
+
+    const group = document.createElement('div');
+    group.className = 'divider-group';
+    group.innerHTML = `<div class="divider-label"><span>${label}</span><span class="divider-total">${fmtDuration(dayTotal)}</span></div>`;
+    el.appendChild(group);
+
+    daySessions.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'session-item';
+      row.innerHTML = `
+        <div class="session-dot"></div>
+        <div class="session-info">
+          <div class="session-name">${s.label || 'Work session'}</div>
+          <div class="session-time">${fmtTime(s.startMs)} → ${fmtTime(s.endMs)}</div>
+        </div>
+        <div class="session-dur">${fmtDuration(s.endMs - s.startMs)}</div>
+        <button class="session-del" onclick="deleteSession(${s.id})">×</button>
+      `;
+      el.appendChild(row);
+    });
+  });
+}
+
+function friendlyDate(k) {
+  const todayK = todayKey();
+  const yesterday = dayKey(Date.now() - 86400000);
+  if (k === todayK) return 'Today';
+  if (k === yesterday) return 'Yesterday';
+  const [y, m, d] = k.split('-').map(Number);
+  const date = new Date(y, m-1, d);
+  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function deleteSession(id) {
+  sessions = sessions.filter(s => s.id !== id);
+  saveSessions(sessions);
+  renderHistory();
+  renderStats();
+  renderWeekBars();
+  showToast('Session deleted');
+}
+
+// ═══════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'history') renderHistory();
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════
+//  PWA MANIFEST
+// ═══════════════════════════════════════════════
+const mf = {
+  name: 'Efficienter',
+  short_name: 'Efficienter',
+  start_url: '.',
+  display: 'standalone',
+  background_color: '#0e0d0c',
+  theme_color: '#0e0d0c',
+  orientation: 'portrait',
+  icons: [{
+    src: `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230e0d0c'/><circle cx='96' cy='96' r='52' fill='none' stroke='%231477A9' stroke-width='8'/><line x1='96' y1='52' x2='96' y2='96' stroke='%23EDF7FD' stroke-width='6' stroke-linecap='round'/><line x1='96' y1='96' x2='124' y2='96' stroke='%23EDF7FD' stroke-width='6' stroke-linecap='round'/></svg>`,
+    sizes: '192x192', type: 'image/svg+xml'
+  }]
+};
+const mBlob = new Blob([JSON.stringify(mf)], { type: 'application/json' });
+const mLink = document.createElement('link');
+mLink.rel = 'manifest';
+mLink.href = URL.createObjectURL(mBlob);
+document.head.appendChild(mLink);
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+function init() {
+  // Restore active session
+  if (active) {
+    updateTrackerUI();
+    tickInterval = setInterval(tick, 1000);
+    tick();
+  }
+  renderStats();
+  renderWeekBars();
+}
+
+init();
+</script>
+</body>
+</html>
